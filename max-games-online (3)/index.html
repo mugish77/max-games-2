@@ -143,13 +143,60 @@ adminBtn.onclick = async function () {
     <p>Administrator Access Verified</p>
     <hr>
     <p style="color:#d4af37;font-size:22px;">Total Registered Users: ${await supabaseClient.rpc('admin_user_count').then(r => r.error ? 'Unavailable' : r.data)}</p>
-    <p>Virtual Points - Coming Soon</p>
+    <h3 style="color:#d4af37;">USER MANAGEMENT</h3> <input id="adminSearch" placeholder="Search by email..." style="width:95%;padding:10px;margin-bottom:10px;"> <div id="adminUserList">Loading users...</div> <p>Virtual Points - Coming Soon</p>
     <p>Activity History - Coming Soon</p>
     <button id="closeAdmin">CLOSE</button>
   `;
 
   document.body.appendChild(panel);
   panel.showModal();
+  const userList = panel.querySelector('#adminUserList');
+const searchBox = panel.querySelector('#adminSearch');
+
+const { data: users, error: userError } =
+  await supabaseClient.rpc('admin_list_users');
+
+if (userError) {
+  userList.textContent = 'Unable to load users.';
+} else {
+  function displayUsers() {
+    const keyword = searchBox.value.toLowerCase();
+    userList.replaceChildren();
+
+    const filtered = (users || []).filter(u =>
+      (u.email || '').toLowerCase().includes(keyword)
+    );
+
+    filtered.forEach(u => {
+      const card = document.createElement('div');
+      card.style.cssText =
+        'background:#25252e;padding:12px;margin:8px 0;border-radius:8px;overflow-wrap:anywhere';
+
+      const email = document.createElement('strong');
+      email.textContent = u.email || 'No email';
+
+      const joined = document.createElement('p');
+      joined.textContent = 'Joined: ' +
+        new Date(u.registered_at).toLocaleDateString('en-IN');
+
+      const login = document.createElement('p');
+      login.textContent = 'Last login: ' +
+        (u.last_login
+          ? new Date(u.last_login).toLocaleString('en-IN')
+          : 'Never');
+
+      card.append(email, joined, login);
+      userList.appendChild(card);
+    });
+
+    if (!filtered.length) {
+      userList.textContent = 'No users found.';
+    }
+  }
+
+  searchBox.oninput = displayUsers;
+  displayUsers();
+}
 
   panel.querySelector('#closeAdmin').onclick =
     () => panel.close();
