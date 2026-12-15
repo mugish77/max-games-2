@@ -143,13 +143,47 @@ adminBtn.onclick = async function () {
     <p>Administrator Access Verified</p>
     <hr>
     <p style="color:#d4af37;font-size:22px;">Total Registered Users: ${await supabaseClient.rpc('admin_user_count').then(r => r.error ? 'Unavailable' : r.data)}</p>
-    <h3 style="color:#d4af37;">USER MANAGEMENT</h3> <input id="adminSearch" placeholder="Search by email..." style="width:95%;padding:10px;margin-bottom:10px;"> <div id="adminUserList">Loading users...</div> <p>Virtual Points - Coming Soon</p>
+    <h3 style="color:#d4af37;">USER MANAGEMENT</h3> <input id="adminSearch" placeholder="Search by email..." style="width:95%;padding:10px;margin-bottom:10px;"> <div id="adminUserList">Loading users...</div> <h3 style="color:#d4af37;">VIRTUAL POINTS MANAGEMENT</h3> <div id="adminWalletList">Loading balances...</div>
     <p>Activity History - Coming Soon</p>
     <button id="closeAdmin">CLOSE</button>
   `;
 
   document.body.appendChild(panel);
   panel.showModal();
+  const walletList = panel.querySelector('#adminWalletList');
+
+const { data: wallets, error: walletError } =
+  await supabaseClient.rpc('admin_list_wallets');
+
+if (walletError) {
+  walletList.textContent = 'Unable to load balances.';
+} else {
+  walletList.replaceChildren();
+
+  (wallets || []).forEach(w => {
+    const card = document.createElement('div');
+
+    card.style.cssText =
+      'background:#25252e;padding:15px;margin:10px 0;border-radius:8px;overflow-wrap:anywhere';
+
+    const email = document.createElement('strong');
+    email.textContent = w.email || 'Unknown user';
+
+    const points = document.createElement('h2');
+    points.style.color = '#d4af37';
+
+    points.textContent = w.balance == null
+      ? 'Wallet not created'
+      : Number(w.balance).toLocaleString('en-IN') + ' VP';
+
+    card.append(email, points);
+    walletList.appendChild(card);
+  });
+
+  if (!wallets || !wallets.length) {
+    walletList.textContent = 'No users found.';
+  }
+}
   const userList = panel.querySelector('#adminUserList');
 const searchBox = panel.querySelector('#adminSearch');
 
