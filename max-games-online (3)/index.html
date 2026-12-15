@@ -144,7 +144,7 @@ adminBtn.onclick = async function () {
     <hr>
     <p style="color:#d4af37;font-size:22px;">Total Registered Users: ${await supabaseClient.rpc('admin_user_count').then(r => r.error ? 'Unavailable' : r.data)}</p>
     <h3 style="color:#d4af37;">USER MANAGEMENT</h3> <input id="adminSearch" placeholder="Search by email..." style="width:95%;padding:10px;margin-bottom:10px;"> <div id="adminUserList">Loading users...</div> <h3 style="color:#d4af37;">VIRTUAL POINTS MANAGEMENT</h3> <div id="adminWalletList">Loading balances...</div>
-    <p>Activity History - Coming Soon</p>
+    <h3 style="color:#d4af37;">ACTIVITY HISTORY</h3> <div id="adminHistoryList">Loading history...</div>
     <button id="closeAdmin">CLOSE</button>
   `;
 
