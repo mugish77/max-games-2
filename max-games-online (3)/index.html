@@ -142,7 +142,7 @@ adminBtn.onclick = async function () {
     </h2>
     <p>Administrator Access Verified</p>
     <hr>
-    <p>User Management - Coming Soon</p>
+    <p style="color:#d4af37;font-size:22px;">Total Registered Users: ${await supabaseClient.rpc('admin_user_count').then(r => r.error ? 'Unavailable' : r.data)}</p>
     <p>Virtual Points - Coming Soon</p>
     <p>Activity History - Coming Soon</p>
     <button id="closeAdmin">CLOSE</button>
