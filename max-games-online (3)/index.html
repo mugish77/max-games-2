@@ -21,4 +21,86 @@ async function syncUser(session){const id=session?.user?.id;currentUser=session?
 function scores(){if(!$('scores'))return;$('scores').innerHTML=sports.map(s=>`<div class="card"><small>${s.sport} · SIMULATED</small><h3>${s.a} ${s.x}</h3><h3>${s.b} ${s.y}</h3><small>Simulation tick ${s.t}</small></div>`).join('')}setInterval(()=>{sports.forEach(s=>{s.t++;if(Math.random()<.4)s.x++;if(Math.random()<.4)s.y++});scores()},3500);function studio(i){$('studio').innerHTML=`<div class="card" style="margin-top:18px"><h2>${games[i][0]}</h2><div class="art" id="sample">${games[i][1]}</div><p>Explore a visual sample. No stakes or payouts.</p><button onclick="sample(${i})">Show sample</button></div>`}function sample(i){let a=[['🔴','⚫','🟢'],['A ♠ · K ♥','7 ♦ · 9 ♣','Q ♠ · 4 ♥'],['A ♦ · 8 ♣','3 ♠ · 6 ♥','K ♦ · 2 ♣'],['★','◆','●','▲']][i];$('sample').textContent=a[Math.floor(Math.random()*a.length)]}async function loadLive(){const el=$('live'),league=$('league')?.value;if(!el)return;el.textContent='Loading scores…';try{const r=await fetch('/.netlify/functions/scores?league='+encodeURIComponent(league));if(!r.ok)throw Error('Feed unavailable');const data=await r.json();if($('live')!==el||$('league')?.value!==league)return;el.innerHTML=data.events.length?data.events.map(e=>`<div class="card"><small>${esc(e.status)}</small><h3>${esc(e.name)}</h3>${e.teams.map(t=>`<p>${esc(t.name)} <b>${esc(t.score)}</b></p>`).join('')}<small>${esc(e.date)}</small></div>`).join(''):'No events returned for this league today.'}catch(e){el.textContent='Live feed unavailable. Deploy with Netlify Functions and try again.'}}setInterval(()=>{if(page==='Live scores')loadLive()},60000);render();
 supabaseClient.auth.getSession().then(({data,error})=>{if(error)msg(error.message);else syncUser(data.session)});
 supabaseClient.auth.onAuthStateChange((event,session)=>{setTimeout(()=>syncUser(session),0)});
+function openRegistration() {
+  const dialog = document.createElement('dialog');
+
+  dialog.style.cssText =
+    'background:#1c1c23;color:white;border:1px solid #444;border-radius:15px;padding:25px;width:90%;max-width:400px';
+
+  dialog.innerHTML = `
+    <h2>CREATE ACCOUNT</h2>
+    <form id="registerForm">
+      <input name="name" placeholder="Full Name"
+        required style="width:100%;margin-bottom:12px">
+
+      <input name="email" type="email"
+        placeholder="Email Address" required
+        style="width:100%;margin-bottom:12px">
+
+      <input name="password" type="password"
+        placeholder="Password" minlength="8" required
+        style="width:100%;margin-bottom:12px">
+
+      <input name="confirm" type="password"
+        placeholder="Confirm Password" required
+        style="width:100%;margin-bottom:12px">
+
+      <button type="submit">REGISTER NOW</button>
+      <button type="button" id="closeRegister">Close</button>
+
+      <p id="registerStatus" role="status"></p>
+      <small>Virtual points only. No real money.</small>
+    </form>
+  `;
+
+  document.body.appendChild(dialog);
+  dialog.showModal();
+
+  dialog.onclose = () => dialog.remove();
+
+  dialog.querySelector('#closeRegister').onclick =
+    () => dialog.close();
+
+  dialog.querySelector('form').onsubmit = async (e) => {
+    e.preventDefault();
+
+    const form = new FormData(e.target);
+    const status = dialog.querySelector('#registerStatus');
+    const btn = e.target.querySelector('[type="submit"]');
+
+    if (form.get('password') !== form.get('confirm')) {
+      status.textContent = 'Passwords do not match.';
+      return;
+    }
+
+    btn.disabled = true;
+    status.textContent = 'Please wait...';
+
+    try {
+      const { error } = await supabaseClient.auth.signUp({
+        email: form.get('email'),
+        password: form.get('password'),
+        options: {
+          data: { full_name: form.get('name') },
+          emailRedirectTo: 'https://maxgames777.netlify.app'
+        }
+      });
+
+      status.textContent = error
+        ? error.message
+        : 'Check your email for a verification link.';
+    } catch (error) {
+      status.textContent = error.message;
+    } finally {
+      btn.disabled = false;
+    }
+  };
+}
+
+const registerButton = document.createElement('button');
+registerButton.textContent = 'REGISTER';
+registerButton.style.cssText =
+  'position:fixed;top:15px;right:15px;z-index:999;background:#c41432;color:white;padding:12px 20px;border-radius:8px;border:0;cursor:pointer';
+registerButton.onclick = openRegistration;
+document.body.appendChild(registerButton);  
 </script></body></html>
