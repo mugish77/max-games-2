@@ -9,29 +9,76 @@ const supabaseClient = window.supabase.createClient(
 );
 </script>
 
-<script>
-async function testOnlineLogin() {
-  const email = prompt("Enter your test account email");
-  if (!email) return;
+<section id="onlineLogin" style="max-width:400px;margin:40px auto;padding:25px;background:#1c1c23;border-radius:12px;color:white">
 
-  const password = prompt("Enter your test account password");
-  if (!password) return;
+<h2>MAX GAMES LOGIN</h2>
+
+<form id="onlineLoginForm">
+  <input id="onlineEmail" type="email"
+    placeholder="Email address" required
+    style="width:100%;padding:12px;margin-bottom:12px">
+
+  <input id="onlinePassword" type="password"
+    placeholder="Password" required
+    style="width:100%;padding:12px;margin-bottom:12px">
+
+  <button type="submit">SIGN IN</button>
+</form>
+
+<p id="loginStatus" role="status"></p>
+
+<button id="onlineLogout" hidden>
+  LOGOUT
+</button>
+
+</section>
+
+<script>
+const loginForm = document.getElementById('onlineLoginForm');
+const loginStatus = document.getElementById('loginStatus');
+const logoutButton = document.getElementById('onlineLogout');
+
+async function refreshLogin() {
+  const { data, error } =
+    await supabaseClient.auth.getSession();
+
+  const loggedIn = !!data.session;
+
+  loginForm.hidden = loggedIn;
+  logoutButton.hidden = !loggedIn;
+
+  loginStatus.textContent = error
+    ? error.message
+    : loggedIn ? 'Online login successful!' : 'Please sign in';
+}
+
+loginForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  loginStatus.textContent = 'Signing in...';
 
   const { error } =
     await supabaseClient.auth.signInWithPassword({
-      email: email,
-      password: password
+      email: document.getElementById('onlineEmail').value,
+      password: document.getElementById('onlinePassword').value
     });
 
   if (error) {
-    alert(error.message);
+    loginStatus.textContent = error.message;
     return;
   }
 
-  alert("Online login successful!");
-}
-</script>
+  loginForm.reset();
+  await refreshLogin();
+});
 
-<button onclick="testOnlineLogin()">
-  Test Online Login
-</button>
+logoutButton.onclick = async () => {
+  const { error } = await supabaseClient.auth.signOut();
+  if (error) {
+    loginStatus.textContent = error.message;
+    return;
+  }
+  await refreshLogin();
+};
+
+refreshLogin();
+</script>
