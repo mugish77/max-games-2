@@ -8,3 +8,30 @@ const supabaseClient = window.supabase.createClient(
   'sb_publishable_qODd0br8OHLHHP7YzNR3kA_Pq35hWzd'
 );
 </script>
+
+<script>
+async function testOnlineLogin() {
+  const email = prompt("Enter your test account email");
+  if (!email) return;
+
+  const password = prompt("Enter your test account password");
+  if (!password) return;
+
+  const { error } =
+    await supabaseClient.auth.signInWithPassword({
+      email: email,
+      password: password
+    });
+
+  if (error) {
+    alert(error.message);
+    return;
+  }
+
+  alert("Online login successful!");
+}
+</script>
+
+<button onclick="testOnlineLogin()">
+  Test Online Login
+</button>
