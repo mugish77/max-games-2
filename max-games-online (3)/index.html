@@ -103,4 +103,66 @@ registerButton.style.cssText =
   'position:fixed;top:15px;right:15px;z-index:999;background:#c41432;color:white;padding:12px 20px;border-radius:8px;border:0;cursor:pointer';
 registerButton.onclick = openRegistration;
 document.body.appendChild(registerButton);  
+const adminBtn = document.createElement('button');
+
+adminBtn.textContent = 'ADMIN PANEL';
+adminBtn.style.cssText =
+  'display:none;position:fixed;bottom:20px;right:20px;z-index:9999;background:#d4af37;color:black;padding:14px;border:0;border-radius:8px;font-weight:bold;cursor:pointer';
+
+document.body.appendChild(adminBtn);
+
+async function checkAdmin() {
+  adminBtn.style.display = 'none';
+
+  const { data, error } =
+    await supabaseClient.rpc('is_admin');
+
+  if (!error && data === true) {
+    adminBtn.style.display = 'block';
+  }
+}
+
+adminBtn.onclick = async function () {
+  const { data, error } =
+    await supabaseClient.rpc('is_admin');
+
+  if (error || data !== true) {
+    alert('Access Denied');
+    return;
+  }
+
+  const panel = document.createElement('dialog');
+
+  panel.style.cssText =
+    'background:#15151c;color:white;border:1px solid #d4af37;border-radius:15px;padding:25px;width:85%;max-width:600px';
+
+  panel.innerHTML = `
+    <h2 style="color:#d4af37">
+      MAX GAMES ADMIN
+    </h2>
+    <p>Administrator Access Verified</p>
+    <hr>
+    <p>User Management - Coming Soon</p>
+    <p>Virtual Points - Coming Soon</p>
+    <p>Activity History - Coming Soon</p>
+    <button id="closeAdmin">CLOSE</button>
+  `;
+
+  document.body.appendChild(panel);
+  panel.showModal();
+
+  panel.querySelector('#closeAdmin').onclick =
+    () => panel.close();
+
+  panel.onclose = () => panel.remove();
+};
+
+supabaseClient.auth.onAuthStateChange(
+  () => {
+    adminBtn.style.display = 'none';
+    setTimeout(checkAdmin, 0);
+  }
+);
+
+checkAdmin();  
 </script></body></html>
